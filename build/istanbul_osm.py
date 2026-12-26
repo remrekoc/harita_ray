@@ -10,6 +10,7 @@ connects to from another relation. The station an extension starts from, and any
 `existing`: it is counted on the line it already belongs to.
 
     python3 build/istanbul_osm.py                   # fetch from the OSM API, write build/istanbul/network.geojson
+    python3 build/istanbul_osm.py --only M10,M12    # refresh only these lines, keep the rest of the file
     python3 build/istanbul_osm.py --cache osm.json  # save the OSM response, or reuse it if the file exists
 
 Then run build/build.py to bring the change into data/.
@@ -27,7 +28,7 @@ LINES = {
     "T1": [{"rel": [2962729]}], "T2": [{"rel": [301617]}], "T3": [{"rel": [2409338]}], "T4": [{"rel": [11344897]}], "T5": [{"rel": [12174616]}],
     "F1": [{"rel": [300961]}], "F2": [{"rel": [301616]}], "F3": [{"rel": [9476599]}], "F4": [{"rel": [14738977]}],
     "B1": [{"rel": [9987139]}], "B2": [{"rel": [14039181]}], "U3": [{"rel": [19587363]}],
-    "M12": [{"rel": [15520693], "cut": ("Kazım Karabekir", "60. Yıl Parkı")}],
+    "M12": [{"rel": [23131333]}],
     "M13": [{"rel": [15547419], "cut": ("Emek", "Yenidoğan")}],
     "M14": [{"rel": [19750962], "cut": ("Altunizade", "Bosna Bulvarı")}],
     "m14-umraniye": [{"rel": [21922137], "add": [11477051649], "cut": ("Bosna Bulvarı", "Ümraniye Spor Köyü")}],
@@ -39,9 +40,11 @@ LINES = {
     "M20": [{"rel": [15547627], "cut": ("Sefaköy", "TÜYAP")}],
     "M34": [{"rel": [18690177], "cut": ("Beylikdüzü", "Sabiha Gökçen Havalimanı")}],
     "M": [{"rel": [21451270]}], "T": [{"rel": [17001642]}],
-    # M10 has no route relation yet: its tunnel, and stations mapped as building sites
-    "M10": [{"ways": [825953000], "stations": [{"way": 547497824, "name": "Pendik Merkez"}, {"way": 947919975, "name": "Kaynarca Merkez"}, 6312448729]},
-            {"ways": [1577243641], "stations": [7706729167, {"way": 947919980, "name": "Kaynarca Merkez"}], "existing": ["Tavşantepe"], "color": "#e91e76"}],
+    # M10 and the M4 link to Kaynarca Merkez have no route relation yet: their tunnels, and stations mapped as building sites.
+    # M10 joins the open M4 track just before Fevzi Çakmak - Hastane; both tunnels run on past their last station as tail track
+    "M10": [{"ways": [825953000, 1581536212], "stations": [{"way": 547497824, "name": "Pendik Merkez"}, {"way": 947919975, "name": "Kaynarca Merkez"}, 6312448729],
+             "cut": ("Pendik Merkez", "Fevzi Çakmak - Hastane")}],
+    "m4-kaynarca": [{"ways": [1585583450, 1577243641], "stations": [7706729167, {"way": 947919980, "name": "Kaynarca Merkez"}], "cut": ("Tavşantepe", "Kaynarca Merkez")}],
 }
 
 # station names that differ between lines of one station complex
@@ -55,11 +58,11 @@ def dist(a, b):
     return math.hypot((b[0] - a[0]) * k * math.cos((a[1] + b[1]) / 2 * k), (b[1] - a[1]) * k) * 6371000
 
 
-def fetch(cache):
+def fetch(cache, only=None):
     if cache and os.path.exists(cache):
         return json.load(open(cache, encoding="utf-8"))
     get = lambda path: json.load(urllib.request.urlopen(urllib.request.Request(API + path, headers={"User-Agent": "harita_ray/1.0 (+https://github.com/remrekoc/harita_ray)"}), timeout=120))["elements"]
-    parts = [p for ps in LINES.values() for p in ps]
+    parts = [p for line, ps in LINES.items() if not only or line in only for p in ps]
     els = [e for r in sorted({abs(r) for p in parts for r in p.get("rel", [])}) for e in get(f"relation/{r}/full.json")]
     sites = [s for p in parts for s in p.get("stations", []) + p.get("add", [])]
     els += [e for w in sorted({w for p in parts for w in p.get("ways", [])} | {s["way"] for s in sites if isinstance(s, dict)}) for e in get(f"way/{w}/full.json")]
@@ -131,6 +134,19 @@ def off(p, run):
     return best * math.pi / 180 * 6371000
 
 
+def onto(p, runs):
+    """The point of the track closest to p."""
+    k = math.cos(math.radians(p[1]))
+    best = (math.inf, p)
+    for run in runs:
+        for a, b in zip(run, run[1:]):
+            dx, dy = (b[0] - a[0]) * k, b[1] - a[1]
+            t = max(0, min(1, ((p[0] - a[0]) * k * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+            q = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+            best = min(best, (math.hypot((q[0] - p[0]) * k, q[1] - p[1]), q))
+    return best[1]
+
+
 def tidy(runs, ordered):
     """Drop short stubs; for unordered track also drop the second bore of twin tunnels and lay the runs end to end."""
     runs = [r for r in runs if length(r) > 150] or runs
@@ -167,7 +183,7 @@ def walk(part, osm):
     for n in stops:
         if isinstance(n, dict):  # a station mapped only as its building site: {"way": id, "name": ...}
             at = [N[k]["at"] for k in W[n["way"]]["nodes"][1:]]
-            name, pos = n["name"], (sum(p[0] for p in at) / len(at), sum(p[1] for p in at) / len(at))
+            name, pos = n["name"], onto((sum(p[0] for p in at) / len(at), sum(p[1] for p in at) / len(at)), runs)  # the site's middle, set on the track
         else:
             name, pos = N[n]["tags"].get("name"), N[n]["at"]
         if name and (not out or out[-1]["name"] != clean(name)):
@@ -192,12 +208,14 @@ def geom(runs):
     return {"type": "LineString", "coordinates": runs[0]} if len(runs) == 1 else {"type": "MultiLineString", "coordinates": runs}
 
 
-def build(data, lines):
+def build(data, lines, only=None):
     N = {e["id"]: {"at": (e["lon"], e["lat"]), "tags": e.get("tags", {})} for e in data["elements"] if e["type"] == "node"}
     W = {e["id"]: {"nodes": e["nodes"], "tags": e.get("tags", {})} for e in data["elements"] if e["type"] == "way"}
     R = {e["id"]: e for e in data["elements"] if e["type"] == "relation"}
     feats, built = [], {}
     for line, parts in LINES.items():
+        if only and line not in only:
+            continue
         stations = []
         for part in parts:
             runs, stops = walk(part, (N, W, R))
@@ -222,12 +240,20 @@ def build(data, lines):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cache", help="OSM response file to save or reuse")
+    ap.add_argument("--only", help="comma-separated line ids: refresh these and keep every other line as it is in network.geojson")
     args = ap.parse_args()
+    only = set(args.only.split(",")) if args.only else None
     lines = {l["id"]: l for l in json.load(open(os.path.join(DIR, "lines.json"), encoding="utf-8"))}
     if set(lines) - set(LINES):
         sys.exit(f"no OSM source for: {', '.join(sorted(set(lines) - set(LINES)))}")
-    feats = build(fetch(args.cache), lines)
+    if only and only - set(LINES):
+        sys.exit(f"unknown line: {', '.join(sorted(only - set(LINES)))}")
+    feats = build(fetch(args.cache, only), lines, only)
     out = os.path.join(DIR, "network.geojson")
+    if only:  # the other lines stay as they are, routes first and stations after, as a full run writes them
+        kept = [x for x in json.load(open(out, encoding="utf-8"))["features"] if x["properties"]["line"] not in only]
+        point = lambda x: x["geometry"]["type"] == "Point"
+        feats = [x for x in kept + feats if not point(x)] + [x for x in kept + feats if point(x)]
     with open(out, "w", encoding="utf-8") as f:
         f.write('{"type": "FeatureCollection", "attribution": "© OpenStreetMap contributors, ODbL", "features": [\n')
         f.write(",\n".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in feats))
