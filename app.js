@@ -1043,7 +1043,7 @@ function renderLine(l, fresh, full = false) {
   const stats = [l.count ? statHTML(l.count, l.stopsKind === "route" ? "İstasyon (güzergâhta)" : "İstasyon") : "", statHTML(`${nf(l.km)} km`, "Uzunluk"),
     l.time ? statHTML(l.time.replace("~ ", "~"), "Tek yön yolculuk") : "", l.freq ? statHTML(l.freq, "Sefer") : "", l.fleet ? statHTML(l.fleet, "Araç sayısı") : ""].join("");
   // asOf dates the latest report: it heads the note, or sits with the progress figure when there is no note
-  const note = l.status !== "open" && l.update, asOf = l.asOf ? ` · ${esc(l.asOf)}` : "";
+  const note = (l.status !== "open" || l.closed) && l.update, asOf = l.asOf ? ` · ${esc(l.asOf)}` : "";
   const prog = (l.status === "construction" && l.progress != null ? `
     <div class="prog"><div class="pv"><b class="num">%${nf(l.progress)}</b><span>fiziki ilerleme${note ? "" : asOf}</span></div><div class="bar"><i style="background:${l.city ? l.color : TH()[l.type]}"></i></div>
       ${l.target ? `<div class="dates"><div><b>${esc(l.target)}</b><span>Resmi açılış hedefi</span></div></div>` : ""}</div>` : "")
