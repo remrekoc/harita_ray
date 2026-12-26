@@ -2,7 +2,7 @@
 
 **Türkiye Raylı Sistemler:** Türkiye'de yolcu taşıyan tüm demiryolu ve raylı sistem hatları tek haritada: yüksek hızlı tren (YHT), ana hat ve bölgesel trenler, banliyö (Marmaray, İZBAN, Başkentray, Gaziray, Adaray), metro, tramvay, füniküler ve teleferik.
 
-Site: https://haritaray.pages.dev/
+Site: https://ray.remrekoc.com/
 
 Üstteki düğmelerden bir şehir seçin: harita o şehre gider, o şehrin hatlarıyla oraya uğrayan şehirlerarası trenler öne çıkar, panel şehrin sayfasına geçer. Türler süzgeçle seçilir: bir türe (ya da **Şehirlerarası**, **Şehir içi** grubuna) tıklayınca haritada yalnız o kalır, tıklanan her tür eklenir, yeniden tıklanan çıkar; **Sıfırla** hepsini geri getirir. Hat ve istasyon sayfalarının üstündeki düğme tek tıkla listeye döner. Bir hatta tıklayın: uzunluğu, istasyonları, aktarmaları ve kaynağıyla birlikte yıllık ve ortalama günlük yolcu sayısı açılır. Sağ üstteki **Çizgi kalınlığı: günlük yolcu** anahtarı hatları yolcu sayısına göre kalınlaştırır (kalınlık yolcu sayısının kareköküyle büyür, alan doğru okunur).
 
