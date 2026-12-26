@@ -44,6 +44,9 @@ LINES = {
     # M10 joins the open M4 track just before Fevzi Çakmak - Hastane; both tunnels run on past their last station as tail track
     "M10": [{"ways": [825953000, 1581536212], "stations": [{"way": 547497824, "name": "Pendik Merkez"}, {"way": 947919975, "name": "Kaynarca Merkez"}, 6312448729],
              "cut": ("Pendik Merkez", "Fevzi Çakmak - Hastane")}],
+    # the Marmaray extension runs on the new Halkalı – Kapıkule line: the main line out of Halkalı station, then the new track
+    "b1-ispartakule": [{"ways": [1527674834, 1527674835, 1503321865, 1518764041, 1527674836, 1503321854, 1503326930, 1284144433, 1217602868, 1284144435],
+                        "stations": [2253949587, 9665946458], "existing": ["Halkalı"]}],
     "m4-kaynarca": [{"ways": [1585583450, 1577243641], "stations": [7706729167, {"way": 947919980, "name": "Kaynarca Merkez"}], "cut": ("Tavşantepe", "Kaynarca Merkez")}],
 }
 

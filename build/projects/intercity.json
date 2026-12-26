@@ -363,9 +363,9 @@
    "status": "construction",
    "authority": "Ulaştırma ve Altyapı Bakanlığı, Altyapı Yatırımları Genel Müdürlüğü",
    "km": 8.4,
-   "update": "Ekim 2026'da Bakan, bu kesimde yapımın bitmek üzere olduğunu ve kesimin yıl sonundan önce açılmasının planlandığını söyledi. Kesimin 6,4 km'si çift tüplü TBM tüneli.",
-   "target": "2026 sonu",
-   "statusNote": "Yapım bitmek üzere",
+   "update": "4 Aralık 2026'da ilk ray kaynağı yapıldı. Bakan, tünel kazılarının ve ana altyapı işlerinin bittiğini, test ve sertifikasyonun Haziran 2027'de başlayıp kesimin 2027 içinde açılmasının planlandığını söyledi. Kesim Marmaray'ın devamı olarak banliyö trenlerine de hizmet verecek; 6,4 km'si çift tüplü TBM tüneli.",
+   "target": "2027",
+   "statusNote": "Ray montajı sürüyor",
    "history": [
     {
      "date": "Kasım 2024",
@@ -382,6 +382,10 @@
     {
      "date": "Ekim 2026",
      "text": "Bakan, kesimin yıl bitmeden açılmasının planlandığını söyledi."
+    },
+    {
+     "date": "Aralık 2026",
+     "text": "İlk ray kaynağı yapıldı; açılış hedefi 2027'ye kaydı, testlerin Haziran 2027'de başlaması planlanıyor."
     }
    ],
    "stations": [
@@ -389,6 +393,12 @@
     "Ispartakule"
    ],
    "sources": [
+    {
+     "title": "Bakan Uraloğlu, Halkalı-Ispartakule hattını 2027'de hizmete açmayı planladıklarını bildirdi",
+     "publisher": "Anadolu Ajansı",
+     "date": "2026-12-04",
+     "url": "https://aa.com.tr/tr/ekonomi/bakan-uraloglu-halkali-ispartakule-hattini-2027de-hizmete-acmayi-planladiklarini-bildirdi/4147978"
+    },
     {
      "title": "Cumhurbaşkanı Erdoğan, Çerkezköy–Kapıkule Demiryolu Hattı'nı Yarın Hizmete Açacak",
      "publisher": "Ulaştırma ve Altyapı Bakanlığı",
